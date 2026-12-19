@@ -1,0 +1,370 @@
+{
+ "_readme": "عدّل الأسعار هنا: ضع رقماً في price (بالريال) لأي منتج. إذا بقي null يظهر «السعر عند الطلب». لإزالة منتج احذفه من stock.",
+ "currency": "ر.س",
+ "categories": [
+  {
+   "id": "coffee",
+   "ar": "قهوة"
+  },
+  {
+   "id": "names",
+   "ar": "هدايا بالاسم"
+  },
+  {
+   "id": "keychains",
+   "ar": "ميداليات وبروشات"
+  },
+  {
+   "id": "decor",
+   "ar": "ديكور"
+  },
+  {
+   "id": "national",
+   "ar": "اليوم الوطني"
+  }
+ ],
+ "stock": [
+  {
+   "slug": "espresso-tray-custom",
+   "name": "صينية إسبريسو بشعارك",
+   "name_en": "Custom espresso tray",
+   "description": "صينية إسبريسو نصممها ونطبعها لك حسب طلبك، بشعار الكوفي أو اسمك وباللون اللي تختاره. اكتب الاسم هنا وأرسل لنا الشعار على الواتساب بعد الطلب.",
+   "categories": [
+    "coffee",
+    "names"
+   ],
+   "price": null,
+   "image": "img/espresso-tray-custom.webp",
+   "colour_shown": "حسب الطلب",
+   "colours": [],
+   "customisable": true,
+   "custom_label": "اسم الكوفي أو النص اللي تبيه على الصينية"
+  },
+  {
+   "slug": "portafilter-holder",
+   "name": "مثبت بورتفلتر للغلاية",
+   "name_en": "Portafilter holder for the kettle",
+   "description": "قطعة سوداء تتثبت على غلاية القهوة وتوقّف البورتفلتر في مكانه وأنت تحضّر قهوتك.",
+   "categories": [
+    "coffee"
+   ],
+   "price": null,
+   "image": "img/portafilter-holder.webp",
+   "colour_shown": "أسود",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "xbloom-accessory-set",
+   "name": "ست إكسسوارات اكسبلوم",
+   "name_en": "xBloom accessory set",
+   "description": "طقم إكسسوارات أسود لماكينة اكسبلوم: رف متموّج وحامل للمطحنة وصينية وكاس، لركن قهوة مرتّب.",
+   "categories": [
+    "coffee"
+   ],
+   "price": null,
+   "image": "img/xbloom-accessory-set.webp",
+   "colour_shown": "أسود",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "xbloom-filter-cup-organizer",
+   "name": "منظم فلاتر وكاسات اكسبلوم",
+   "name_en": "xBloom filter & cup organiser",
+   "description": "منظم فيه أماكن للكاسات والفرشاة وفلاتر الورق، يجمع أغراض القهوة في مكان واحد.",
+   "categories": [
+    "coffee"
+   ],
+   "price": null,
+   "image": "img/xbloom-filter-cup-organizer.webp",
+   "colour_shown": "أسود ورمادي وأبيض",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "xbloom-wavy-shelf",
+   "name": "رف متموّج لماكينة اكسبلوم",
+   "name_en": "xBloom wavy shelf",
+   "description": "رف جانبي أسود بشكل متموّج لركن القهوة، شكله حلو ويوفر لك مساحة.",
+   "categories": [
+    "coffee",
+    "decor"
+   ],
+   "price": null,
+   "image": "img/xbloom-wavy-shelf.webp",
+   "colour_shown": "أسود",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "cookie-stamp-and-cutter",
+   "name": "ختم وقطاعة كوكيز بالاسم",
+   "name_en": "Cookie stamp & cutter set",
+   "description": "طقم من قطعتين: قطاعة وختم بارز يُطبعان باسمك أو اسم المناسبة بالخط العربي. تخلّي الكوكيز مميزة للحفلات والتوزيعات.",
+   "categories": [
+    "names"
+   ],
+   "price": null,
+   "image": "img/cookie-stamp-and-cutter.webp",
+   "colour_shown": "بنفسجي",
+   "colours": [],
+   "customisable": true,
+   "custom_label": "الاسم اللي يطبع على الختم والقطاعة"
+  },
+  {
+   "slug": "baby-name-plate",
+   "name": "لوحة اسم مولود (عربي + إنجليزي)",
+   "name_en": "Baby name plate",
+   "description": "لوحة اسم قائمة بالخط العربي مع الاسم بالإنجليزي. هدية حلوة للمولود وديكور لغرفته، ونجهزها باللون اللي تختاره.",
+   "categories": [
+    "names",
+    "decor"
+   ],
+   "price": null,
+   "image": "img/baby-name-plate.webp",
+   "colour_shown": null,
+   "colours": [
+    "برتقالي بني",
+    "بنفسجي",
+    "زيتوني",
+    "كريمي"
+   ],
+   "customisable": true,
+   "custom_label": "اسم المولود (عربي وإنجليزي)"
+  },
+  {
+   "slug": "palm-heart-keychain",
+   "name": "ميدالية نخلة وقلب",
+   "name_en": "Palm-and-heart keychain",
+   "description": "ميدالية على شكل نخلة معها قلب أحمر بطبقات. أخضر داكن وأحمر، وتنفع هدية بسيطة وتوزيعات.",
+   "categories": [
+    "keychains",
+    "national"
+   ],
+   "price": null,
+   "image": "img/palm-heart-keychain.webp",
+   "colour_shown": "أخضر داكن وأحمر",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "saudi-map-heart-keychain",
+   "name": "ميدالية خريطة السعودية بقلب",
+   "name_en": "Saudi map keychain with heart",
+   "description": "ميدالية بخريطة المملكة معها قلب أحمر، بأخضر داكن وأحمر. هدية خفيفة لمحبي الوطن.",
+   "categories": [
+    "keychains",
+    "national"
+   ],
+   "price": null,
+   "image": "img/saudi-map-heart-keychain.webp",
+   "colour_shown": "أخضر داكن وأحمر",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "folk-character-keychain",
+   "name": "ميدالية شخصية تراثية",
+   "name_en": "Folk-character keychain",
+   "description": "شخصية تراثية بتفاصيل ملوّنة ومعها قطع صغيرة معلّقة. ميدالية لها طابع خاص تهديها أو تعلّقها لنفسك.",
+   "categories": [
+    "keychains"
+   ],
+   "price": null,
+   "image": "img/folk-character-keychain.webp",
+   "colour_shown": "ألوان متعددة",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "saudi-map-bar-brooch",
+   "name": "بروش خريطة السعودية بشريط",
+   "name_en": "KSA-map bar brooch",
+   "description": "بروش بشريط أحمر وخريطة المملكة بالأخضر، لمسة وطنية على الجاكيت أو الشماغ.",
+   "categories": [
+    "keychains",
+    "national"
+   ],
+   "price": null,
+   "image": "img/saudi-map-bar-brooch.webp",
+   "colour_shown": "أحمر وأخضر",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "national-day-slogan-pins",
+   "name": "دبابيس شعار اليوم الوطني",
+   "name_en": "National Day slogan pins",
+   "description": "دبابيس صغيرة بعبارة «عظماء من بلد عظيم» بالأخضر والأبيض. مناسبة للتوزيعات والفعاليات وتنطبع بكميات.",
+   "categories": [
+    "national"
+   ],
+   "price": null,
+   "image": "img/national-day-slogan-pins.webp",
+   "colour_shown": "أخضر وأبيض",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "saudi-map-stand-and-keychain",
+   "name": "ستاند خريطة + ميدالية اليوم الوطني",
+   "name_en": "Saudi map stand + engraved keychain",
+   "description": "ستاند بخريطة المملكة باللون الأبيض معه ميدالية بعبارة محفورة. هدية أنيقة لليوم الوطني.",
+   "categories": [
+    "national",
+    "decor"
+   ],
+   "price": null,
+   "image": "img/saudi-map-stand-and-keychain.webp",
+   "colour_shown": "أبيض وبنفسجي",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "saudi-map-puzzle",
+   "name": "لوحة خريطة السعودية بالمناطق",
+   "name_en": "Saudi map region puzzle plaque",
+   "description": "لوحة بخريطة المملكة على طبقات، وأسماء المناطق بارزة بالأبيض. قطعة ديكور للمكتب أو المجلس.",
+   "categories": [
+    "decor",
+    "national"
+   ],
+   "price": null,
+   "image": "img/saudi-map-puzzle.webp",
+   "colour_shown": "أخضر زيتوني وكريمي",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "tulip-planter",
+   "name": "أصيص نباتات بشكل زهرة",
+   "name_en": "Tulip-shaped planter",
+   "description": "أصيص بشكل برعم زهرة بطبقتين، يحمل أصيصاً داخلياً لنبتتك. يعطي ركنك لمسة هادية.",
+   "categories": [
+    "decor"
+   ],
+   "price": null,
+   "image": "img/tulip-planter.webp",
+   "colour_shown": "بيج رملي",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "makeup-organizer-handbag",
+   "name": "منظم مكياج بشكل شنطة",
+   "name_en": "Handbag-shaped makeup organizer",
+   "description": "منظم على شكل شنطة يد بيدين وقلب صغير، يرتّب فرش المكياج ومستحضراتك على الطاولة.",
+   "categories": [
+    "decor"
+   ],
+   "price": null,
+   "image": "img/makeup-organizer-handbag.webp",
+   "colour_shown": "مرجاني وردي",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  },
+  {
+   "slug": "rose-car-hanger",
+   "name": "تعليقة سيارة وردة",
+   "name_en": "Rose car hanger",
+   "description": "وردة سوداء بشريط تتعلق في مراية السيارة. شكل بسيط وأنيق.",
+   "categories": [
+    "decor"
+   ],
+   "price": null,
+   "image": "img/rose-car-hanger.webp",
+   "colour_shown": "أسود",
+   "colours": [],
+   "customisable": false,
+   "custom_label": null
+  }
+ ],
+ "custom": [
+  {
+   "slug": "espresso-tray-r3v",
+   "name": "صينية إسبريسو — R3V",
+   "name_en": "Espresso tray — R3V",
+   "description": "طلب خاص لكوفي R3V بشعارهم على الصينية، بلون تيراكوتا نحاسي.",
+   "client": "R3V",
+   "image": "img/espresso-tray-r3v.webp"
+  },
+  {
+   "slug": "espresso-tray-wathab",
+   "name": "صينية إسبريسو — وثاب",
+   "name_en": "Espresso tray — Wathab",
+   "description": "طلب خاص لكوفي وثاب بالأخضر الزيتوني وشعارهم على الصينية.",
+   "client": "وثاب",
+   "image": "img/espresso-tray-wathab.webp"
+  },
+  {
+   "slug": "espresso-tray-swalef",
+   "name": "صينية إسبريسو — سوالف",
+   "name_en": "Espresso tray — Swalef",
+   "description": "طلب خاص لكوفي سوالف بلون أحمر داكن وشعارهم بالذهبي.",
+   "client": "سوالف",
+   "image": "img/espresso-tray-swalef.webp"
+  },
+  {
+   "slug": "espresso-tray-ajes",
+   "name": "صينية إسبريسو — أجيس",
+   "name_en": "Espresso tray — AJES",
+   "description": "طلب خاص لورشة أجيس لصيانة ماكينات القهوة بالبرتقالي.",
+   "client": "أجيس",
+   "image": "img/espresso-tray-ajes.webp"
+  },
+  {
+   "slug": "espresso-tray-najoud",
+   "name": "صينية إسبريسو — ارت نجود",
+   "name_en": "Espresso tray — Art Najoud",
+   "description": "طلب خاص لـ ارت نجود بلون برونزي ذهبي وشعارهم على الصينية.",
+   "client": "ارت نجود",
+   "image": "img/espresso-tray-najoud.webp"
+  },
+  {
+   "slug": "bottle-opener-keychain-rahat-albon",
+   "name": "ميدالية فتاحة — رحاة البن",
+   "name_en": "Bottle-opener keychain — Rahat Al-Bon",
+   "description": "ميداليات فتاحة بشعار رحاة البن، دفعة طلبناها بالزيتوني.",
+   "client": "رحاة البن",
+   "image": "img/bottle-opener-keychain-rahat-albon.webp"
+  },
+  {
+   "slug": "wrench-keychain-ajes",
+   "name": "ميدالية مفتاح ربط وفأس — أجيس",
+   "name_en": "Wrench & hatchet keychain — AJES",
+   "description": "ميداليات بشكل مفتاح ربط وفأس لورشة أجيس بالبرتقالي.",
+   "client": "أجيس",
+   "image": "img/wrench-keychain-ajes.webp"
+  },
+  {
+   "slug": "cup-keychain",
+   "name": "ميدالية بشكل كوب",
+   "name_en": "Cup-shaped keychain",
+   "description": "ميداليات بشكل كوب بغطاء أبيض وعليها شعار العميل، تنفع هدايا دعائية للكوفيهات.",
+   "client": "طلب خاص",
+   "image": "img/cup-keychain.webp"
+  },
+  {
+   "slug": "architecture-student-model",
+   "name": "مجسّم مباني — مشروع طالب هندسة",
+   "name_en": "Architecture site model — student project",
+   "description": "مجسّم مباني مطبوع لمشروع طالب هندسة، بلون بيج.",
+   "client": "مشروع طالب",
+   "image": "img/architecture-student-model.webp"
+  }
+ ]
+}
