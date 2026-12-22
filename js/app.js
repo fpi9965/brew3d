@@ -1,4 +1,4 @@
-/* brew.3d store — vanilla JS, no backend. Data: data/products.json, settings: config.js */
+/* brew.3d store — vanilla JS, in-store checkout. Data: data/products.json, settings: config.js */
 (function () {
   "use strict";
   var CFG = window.BREW3D_CONFIG || {};
@@ -20,6 +20,11 @@
     if (!v) return "";
     var label = SRC_LABELS[v.toLowerCase()] || v;
     return "\n(المصدر: " + label + ")";
+  }
+  function sourceLabel() {
+    var v = getSource();
+    if (!v) return "مباشر";
+    return SRC_LABELS[v.toLowerCase()] || v;
   }
 
   var DATA = null, BY_SLUG = {}, filter = "all", cart = [];
@@ -47,55 +52,56 @@
     var f = fmtPrice(p);
     return el("span", { class: (cls || "price") + (f ? "" : " ask"), text: f || "السعر عند الطلب" });
   }
+  function hideToast() { clearTimeout(toast._t); $("#toast").hidden = true; }
   function toast(msg) {
     var t = $("#toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 3800);
   }
 
-  /* ---------- WhatsApp ---------- */
-  function waReady() { return /^\d{9,15}$/.test(String(CFG.whatsappNumber || "")); }
-  function waUrl(text) { return "https://wa.me/" + CFG.whatsappNumber + "?text=" + encodeURIComponent(text); }
-  function sendWhatsApp(text) {
-    window.__lastWaUrl = waUrl(text);   // للاختبار
-    window.__lastWaText = text;
-    if (!waReady()) {
-      toast("رقم الواتساب لم يُضبط بعد — عدّله في config.js");
-      if (window.console) console.info("WhatsApp URL (placeholder number):", window.__lastWaUrl);
-      return false;
-    }
-    window.open(window.__lastWaUrl, "_blank", "noopener");
-    return true;
+  /* ---------- Orders (in-store checkout → Google Apps Script) ---------- */
+  var ERR_SEND = "تعذّر إرسال الطلب، حاول مرة ثانية.";
+  function newOrderId() { return "BREW-" + Math.floor(1000 + Math.random() * 9000); }
+  function normalizeDigits(v) {
+    return String(v || "").replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
   }
-  function lineText(it, p, n) {
-    var parts = [];
-    parts.push((n ? n + ". " : "▪️ ") + (n ? "" : "المنتج: ") + p.name);
-    var pre = n ? "   - " : "▪️ ";
-    if (it.colour) parts.push(pre + "اللون: " + it.colour);
-    if (it.text) parts.push(pre + "الاسم/النص: " + it.text);
-    parts.push(pre + "الكمية: " + it.qty);
-    if (it.notes) parts.push(pre + "ملاحظات: " + it.notes);
-    var pr = fmtPrice(p.price);
-    if (pr) parts.push(pre + "السعر: " + pr);
-    return parts.join("\n");
+  function phoneDigits(v) { return normalizeDigits(v).replace(/\D/g, ""); }
+  function validateCustomer(c) {
+    if ((c.name || "").trim().length < 2) return "اكتب اسمك (حرفين على الأقل).";
+    if (phoneDigits(c.phone).length < 9) return "اكتب رقم جوال صحيح (مثال: 05xxxxxxxx).";
+    if ((c.city || "").trim().length < 2) return "اكتب اسم مدينتك.";
+    return "";
   }
-  function orderOne(it) {
-    var p = BY_SLUG[it.slug];
-    return "السلام عليكم 👋\nأبي أطلب من brew.3d:\n\n" + lineText(it, p, 0) + "\n\nأرجو تأكيد السعر والتوصيل. شكراً" + sourceLine();
+  function postOrder(payload) {
+    var url = String(CFG.orderWebhookUrl || "").trim();
+    if (!url) return Promise.reject(new Error("orderWebhookUrl is empty"));
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (j && j.ok === false) throw new Error(j.error || "rejected");
+        return j || { ok: true };
+      }, function () { return { ok: true }; });
+    });
   }
-  function orderCart() {
-    var out = ["السلام عليكم 👋", "أبي أطلب من brew.3d:", ""];
-    cart.forEach(function (it, i) { out.push(lineText(it, BY_SLUG[it.slug], i + 1)); });
-    var t = cartTotal();
-    out.push("");
-    if (t !== null) out.push("الإجمالي: " + fmtPrice(t));
-    out.push("أرجو تأكيد السعر والتوصيل. شكراً" + sourceLine());
-    return out.join("\n");
+  function field(id, label, control) {
+    return el("div", { class: "field" }, [el("label", { for: id, text: label }), control]);
   }
-  function customMsg(ref) {
-    var s = "السلام عليكم 👋\nأبي أطلب تصميم خاص من brew.3d.";
-    if (ref) s += "\nعجبتني قطعة «" + ref + "» وأبي مثلها.";
-    s += "\n\nالفكرة / الشعار / الاسم:\n(اكتب هنا وأرسل صورة الشعار إن وجدت)\n\nالكمية التقريبية: " + sourceLine();
-    return s;
+  function doneView(orderId, kind) {
+    return el("div", { class: "order-done", role: "status", tabindex: "-1" }, [
+      el("div", { class: "done-check", "aria-hidden": "true", text: "✓" }),
+      el("h3", { class: "done-title", text: "تم استلام طلبك بنجاح" }),
+      el("div", { class: "order-id", text: "رقم الطلب: " + orderId }),
+      el("p", { class: "done-text", text: kind === "custom"
+        ? "شكراً لك! بنتواصل معك قريباً على رقمك لتأكيد تفاصيل التصميم والسعر."
+        : "شكراً لك! بنتواصل معك قريباً على رقمك لتأكيد السعر والتوصيل." }),
+      el("button", { class: "btn primary", type: "button", text: "العودة للتصفح", onclick: function () { closeOverlays(); } })
+    ]);
   }
 
   /* ---------- Cart ---------- */
@@ -132,6 +138,7 @@
   /* ---------- Overlays ---------- */
   function openOverlay(id) {
     lastFocus = document.activeElement;
+    hideToast();
     var o = $(id); o.hidden = false; document.body.classList.add("locked");
     var c = $(".close", o); if (c) c.focus();
   }
@@ -199,7 +206,7 @@
   function openProduct(slug) {
     var p = BY_SLUG[slug]; if (!p) return;
     var st = { colour: p.colours && p.colours.length ? p.colours[0] : "", text: "", notes: "", qty: 1 };
-    var body = $("#mBody"); body.textContent = "";
+    var body = $("#mBody"); body.textContent = ""; body.classList.remove("form-only");
     var errEl = el("div", { class: "err", role: "alert", hidden: true, text: "اكتب الاسم أو النص أولاً" });
     var qtyNum = el("span", { text: "1", "aria-live": "polite" });
     var setQty = function (d) { st.qty = Math.max(1, Math.min(99, st.qty + d)); qtyNum.textContent = st.qty; };
@@ -242,12 +249,20 @@
       return { slug: p.slug, colour: st.colour, text: st.text, notes: st.notes, qty: st.qty };
     };
     info.appendChild(el("div", { class: "actions" }, [
-      el("button", { class: "btn wa block", type: "button", id: "waOrder", text: "اطلب عبر واتساب", onclick: function () {
-        var it = build(); if (it) sendWhatsApp(orderOne(it)); } }),
-      el("button", { class: "btn ghost block", type: "button", id: "addCart", text: "أضف إلى السلة", onclick: function () {
-        var it = build(); if (!it) return; addToCart(it); toast("انضافت للسلة ✓"); } })
+      el("button", { class: "btn primary block", type: "button", id: "addCart", text: "أضف إلى السلة", onclick: function () {
+        var it = build(); if (!it) return; addToCart(it); toast("انضافت للسلة ✓"); } }),
+      el("button", { class: "btn copper block", type: "button", id: "orderNow", text: "اطلب الآن", onclick: function () {
+        var it = build(); if (!it) return;
+        addToCart(it); toast("انضافت للسلة ✓");
+        $("#modal").hidden = true;
+        lastOrderDone = null;
+        renderCart();
+        openOverlay("#cart");
+        var fm = $("#checkoutForm");
+        if (fm) { fm.scrollIntoView({ block: "start", behavior: "smooth" }); var n = $("#cName"); if (n && !n.value) setTimeout(function () { try { n.focus({ preventScroll: true }); } catch (e) {} }, 250); }
+      } })
     ]));
-    info.appendChild(el("p", { class: "fine", text: "السعر والتوصيل نتفق عليهم في واتساب. ما فيه دفع في الموقع." }));
+    info.appendChild(el("p", { class: "fine", text: "السعر والتوصيل نأكده معك بعد استلام الطلب. ما فيه دفع إلكتروني في الموقع." }));
 
     body.appendChild(el("div", { class: "m-img" }, [img(p.image, p.name, false)]));
     body.appendChild(info);
@@ -257,14 +272,14 @@
   }
   function openCustom(slug) {
     var c = DATA.custom.filter(function (x) { return x.slug === slug; })[0]; if (!c) return;
-    var body = $("#mBody"); body.textContent = "";
+    var body = $("#mBody"); body.textContent = ""; body.classList.remove("form-only");
     var info = el("div", { class: "m-info" }, [
       el("h2", { id: "mTitle", text: c.name }),
       el("div", {}, [el("span", { class: "tag", text: "نموذج من أعمالنا — للعرض فقط وليس للبيع" })]),
       el("p", { class: "desc", text: c.description }),
-      el("p", { class: "desc", text: "تبي قطعة مثلها بشعارك أو اسمك؟ أرسل لنا فكرتك ونرد عليك بالتفاصيل والسعر." }),
+      el("p", { class: "desc", text: "تبي قطعة مثلها بشعارك أو اسمك؟ أرسل لنا فكرتك من نموذج طلب التصميم ونرد عليك بالتفاصيل والسعر." }),
       el("div", { class: "actions" }, [
-        el("button", { class: "btn wa block", type: "button", id: "customOrder", text: "اطلب تصميمك", onclick: function () { sendWhatsApp(customMsg(c.name)); } })
+        el("button", { class: "btn copper block", type: "button", id: "customOrder", text: "اطلب تصميم مثل هذا", onclick: function () { openCustomForm(c.name, c); } })
       ])
     ]);
     body.appendChild(el("div", { class: "m-img" }, [img(c.image, c.name, false)]));
@@ -273,11 +288,95 @@
     $("#modal .sheet").scrollTop = 0;
   }
 
+  /* ---------- Custom design request form ---------- */
+  var customDraft = { name: "", phone: "", city: "", idea: "", qty: "" };
+  function openCustomForm(refName, refItem) {
+    var body = $("#mBody"); body.textContent = "";
+    var hasImg = !!(refItem && refItem.image);
+    body.classList.toggle("form-only", !hasImg);
+    var info = el("div", { class: "m-info custom-form-wrap" });
+    info.appendChild(el("h2", { id: "mTitle", text: "طلب تصميم خاص" }));
+    info.appendChild(el("p", { class: "desc", text: "اكتب فكرتك (شعار، اسم، مناسبة…) وبياناتك، وبنتواصل معك على رقمك بالتفاصيل والسعر." }));
+    if (refName) info.appendChild(el("div", {}, [el("span", { class: "ref-badge", text: "المرجع: " + refName })]));
+
+    var form = el("form", { class: "checkout-form", id: "customForm", novalidate: true });
+    var mk = function (id, type, key, ph, ac) {
+      var a = { type: type, id: id, placeholder: ph, autocomplete: ac || "off" };
+      if (type === "tel") { a.dir = "ltr"; a.inputmode = "tel"; }
+      var n = el(type === "textarea" ? "textarea" : "input", a);
+      n.value = customDraft[key];
+      n.addEventListener("input", function () { customDraft[key] = n.value; err.hidden = true; });
+      return n;
+    };
+    form.appendChild(field("kName", "الاسم *", mk("kName", "text", "name", "اسمك الكريم", "name")));
+    form.appendChild(field("kPhone", "رقم الجوال *", mk("kPhone", "tel", "phone", "05xxxxxxxx", "tel")));
+    form.appendChild(field("kCity", "المدينة *", mk("kCity", "text", "city", "الرياض، جدة، الدمام…", "address-level2")));
+    form.appendChild(field("kIdea", "فكرة التصميم / الشعار / الاسم *", mk("kIdea", "textarea", "idea", "اكتب وصف الفكرة أو الشعار أو الاسم والألوان")));
+    form.appendChild(field("kQty", "الكمية التقريبية (اختياري)", mk("kQty", "text", "qty", "مثال: 20")));
+    var err = el("div", { class: "err form-err", role: "alert", hidden: true });
+    form.appendChild(err);
+    var btn = el("button", { class: "btn primary block", type: "submit", id: "customSubmit", text: "إرسال طلب التصميم" });
+    form.appendChild(btn);
+    form.appendChild(el("p", { class: "fine", text: "إذا عندك صورة للشعار، نطلبها منك لما نتواصل معك. ما فيه دفع إلكتروني في الموقع." }));
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (btn.disabled) return;
+      var c = { name: customDraft.name.trim(), phone: customDraft.phone.trim(), city: customDraft.city.trim() };
+      var idea = customDraft.idea.trim();
+      var msg = validateCustomer(c) || (idea.length < 3 ? "اكتب فكرة التصميم أو الشعار أو الاسم." : "");
+      if (msg) { err.textContent = msg; err.hidden = false; return; }
+      var orderId = newOrderId();
+      var summary = (refName ? "المرجع: " + refName + "\n" : "") + "الفكرة: " + idea +
+        (customDraft.qty.trim() ? "\nالكمية التقريبية: " + customDraft.qty.trim() : "");
+      var payload = {
+        orderId: orderId,
+        type: "custom",
+        customerName: c.name,
+        customerPhone: phoneDigits(c.phone),
+        city: c.city,
+        notes: "",
+        customSummary: summary,
+        source: sourceLabel()
+      };
+      btn.disabled = true; btn.textContent = "جاري إرسال الطلب…"; err.hidden = true;
+      postOrder(payload).then(function (res) {
+        customDraft = { name: "", phone: "", city: "", idea: "", qty: "" };
+        var id = (res && res.orderId) ? String(res.orderId) : orderId;
+        body.textContent = ""; body.classList.add("form-only");
+        body.appendChild(doneView(id, "custom"));
+        $("#modal .sheet").scrollTop = 0;
+        var d = $(".order-done", body); if (d) d.focus();
+      }).catch(function (ex) {
+        if (window.console) console.error(ex);
+        err.textContent = ERR_SEND; err.hidden = false;
+        btn.disabled = false; btn.textContent = "إرسال طلب التصميم";
+      });
+    });
+    info.appendChild(form);
+    if (hasImg) body.appendChild(el("div", { class: "m-img" }, [img(refItem.image, refItem.name, false)]));
+    body.appendChild(info);
+    openOverlay("#modal");
+    $("#modal .sheet").scrollTop = 0;
+  }
+
   /* ---------- Cart drawer ---------- */
+  var checkoutDraft = { name: "", phone: "", city: "", notes: "" };
+  var lastOrderDone = null;
+  var checkoutSending = false;
+
   function renderCart() {
     var b = $("#cartBody"), f = $("#cartFoot"); b.textContent = ""; f.textContent = "";
+    $("#cTitle").textContent = "سلتك";
+
+    if (lastOrderDone && !cart.length) {
+      b.appendChild(doneView(lastOrderDone, "order"));
+      f.hidden = true;
+      return;
+    }
+    f.hidden = false;
     if (!cart.length) {
-      b.appendChild(el("div", { class: "empty-cart" }, [el("img", { src: "img/logo.png", alt: "" }), el("p", { text: "السلة فاضية. أضف قطعك المفضلة وأرسلها مرة وحدة عبر واتساب." })]));
+      b.appendChild(el("div", { class: "empty-cart" }, [el("img", { src: "img/logo.png", alt: "" }), el("p", { text: "السلة فاضية. أضف قطعك المفضلة وأكّد طلبك مباشرة من هنا." })]));
       return;
     }
     cart.forEach(function (it, idx) {
@@ -303,10 +402,76 @@
         ])
       ]));
     });
+
+    var form = el("form", { class: "checkout-form", id: "checkoutForm", novalidate: true });
+    form.appendChild(el("h3", { class: "checkout-title", text: "بيانات الطلب" }));
+    var mk = function (id, type, key, ph, ac) {
+      var a = { type: type, id: id, placeholder: ph, autocomplete: ac };
+      if (type === "tel") { a.dir = "ltr"; a.inputmode = "tel"; }
+      var n = el(type === "textarea" ? "textarea" : "input", a);
+      n.value = checkoutDraft[key];
+      n.addEventListener("input", function () { checkoutDraft[key] = n.value; err.hidden = true; });
+      return n;
+    };
+    var err = el("div", { class: "err form-err", role: "alert", hidden: true });
+    form.appendChild(field("cName", "الاسم *", mk("cName", "text", "name", "اسمك الكريم", "name")));
+    form.appendChild(field("cPhone", "رقم الجوال *", mk("cPhone", "tel", "phone", "05xxxxxxxx", "tel")));
+    form.appendChild(field("cCity", "المدينة *", mk("cCity", "text", "city", "الرياض، جدة، الدمام…", "address-level2")));
+    form.appendChild(field("cNotes", "ملاحظات إضافية (اختياري)", mk("cNotes", "textarea", "notes", "أي ملاحظة على الطلب أو التوصيل", "off")));
+    form.appendChild(err);
+    b.appendChild(form);
+
     var t = cartTotal();
     f.appendChild(el("div", { class: "total" }, [el("span", { text: "الإجمالي" }), el("span", { text: t === null ? "السعر عند الطلب" : fmtPrice(t) })]));
-    f.appendChild(el("button", { class: "btn wa block", type: "button", id: "cartSend", text: "أرسل الطلب عبر واتساب", onclick: function () { sendWhatsApp(orderCart()); } }));
-    f.appendChild(el("button", { class: "link", type: "button", text: "إفراغ السلة", onclick: function () { cart = []; saveCart(); renderCart(); } }));
+    var btn = el("button", { class: "btn primary block", type: "submit", id: "cartSubmit", text: checkoutSending ? "جاري إرسال الطلب…" : "تأكيد الطلب" });
+    if (checkoutSending) btn.disabled = true;
+    btn.setAttribute("form", "checkoutForm");
+    f.appendChild(btn);
+    f.appendChild(el("button", { class: "link subtle", type: "button", text: "إفراغ السلة", onclick: function () {
+      if (checkoutSending) return;
+      cart = []; saveCart(); renderCart();
+    } }));
+    f.appendChild(el("p", { class: "fine center", text: "السعر والتوصيل نأكده معك بعد استلام الطلب. ما فيه دفع إلكتروني في الموقع." }));
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (checkoutSending || !cart.length) return;
+      var c = { name: checkoutDraft.name.trim(), phone: checkoutDraft.phone.trim(), city: checkoutDraft.city.trim() };
+      var msg = validateCustomer(c);
+      if (msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: "nearest" }); return; }
+      var orderId = newOrderId();
+      var payload = {
+        orderId: orderId,
+        type: "order",
+        customerName: c.name,
+        customerPhone: phoneDigits(c.phone),
+        city: c.city,
+        notes: checkoutDraft.notes.trim(),
+        source: sourceLabel(),
+        items: cart.map(function (it) {
+          var p = BY_SLUG[it.slug];
+          return { slug: it.slug, name: p.name, qty: it.qty, colour: it.colour || "", text: it.text || "", notes: it.notes || "" };
+        })
+      };
+      checkoutSending = true;
+      btn.disabled = true; btn.textContent = "جاري إرسال الطلب…"; err.hidden = true;
+      postOrder(payload).then(function (res) {
+        checkoutSending = false;
+        cart = []; saveCart();
+        checkoutDraft = { name: "", phone: "", city: "", notes: "" };
+        lastOrderDone = (res && res.orderId) ? String(res.orderId) : orderId;
+        renderCart();
+        b.scrollTop = 0;
+        var d = $(".order-done", b); if (d) d.focus();
+      }).catch(function (ex) {
+        checkoutSending = false;
+        if (window.console) console.error(ex);
+        var e2 = $("#checkoutForm .form-err") || err;
+        e2.textContent = ERR_SEND; e2.hidden = false;
+        var b2 = $("#cartSubmit") || btn;
+        b2.disabled = false; b2.textContent = "تأكيد الطلب";
+      });
+    });
   }
 
   /* ---------- Init ---------- */
@@ -317,9 +482,8 @@
     loadCart(); updateBadge();
     renderFilters(); renderGrid(); renderGallery();
     $("#year").textContent = new Date().getFullYear();
-    if (waReady()) { var w = $("#footWa"); w.href = "https://wa.me/" + CFG.whatsappNumber; w.hidden = false; }
-    $("#cartBtn").addEventListener("click", function () { renderCart(); openOverlay("#cart"); });
-    $("#customCta").addEventListener("click", function () { sendWhatsApp(customMsg("")); });
+    $("#cartBtn").addEventListener("click", function () { lastOrderDone = null; renderCart(); openOverlay("#cart"); });
+    $("#customCta").addEventListener("click", function () { openCustomForm(""); });
     ["#modal", "#cart"].forEach(function (id) {
       var o = $(id);
       o.addEventListener("click", function (e) { if (e.target === o || e.target.hasAttribute("data-close")) closeOverlays(); });
