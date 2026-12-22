@@ -4,7 +4,7 @@
 window.BREW3D_CONFIG = {
   brand: "brew.3d",
   // ⬇️ رقم الواتساب — سطر واحد للتعديل
-  whatsappNumber: "966539457499",
+  whatsappNumber: "966539547499",
   tiktok: "https://www.tiktok.com/@brew.3d",
   currency: "ر.س",
   productsUrl: "data/products.json"
