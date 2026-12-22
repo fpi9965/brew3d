@@ -3,6 +3,25 @@
   "use strict";
   var CFG = window.BREW3D_CONFIG || {};
   var CART_KEY = "brew3d_cart_v1";
+  var SRC_KEY = "brew3d_src_v1";
+  var SRC_LABELS = { tiktok: "تيك توك", snap: "سناب شات", snapchat: "سناب شات", x: "إكس", twitter: "إكس", ig: "إنستغرام", instagram: "إنستغرام" };
+  function getSource() {
+    var v = "";
+    try {
+      var q = new URLSearchParams(location.search);
+      v = (q.get("src") || q.get("utm_source") || "").trim().slice(0, 32);
+      if (v) sessionStorage.setItem(SRC_KEY, v);
+      else v = sessionStorage.getItem(SRC_KEY) || "";
+    } catch (e) {}
+    return v;
+  }
+  function sourceLine() {
+    var v = getSource();
+    if (!v) return "";
+    var label = SRC_LABELS[v.toLowerCase()] || v;
+    return "\n(المصدر: " + label + ")";
+  }
+
   var DATA = null, BY_SLUG = {}, filter = "all", cart = [];
   var lastFocus = null;
 
@@ -61,7 +80,7 @@
   }
   function orderOne(it) {
     var p = BY_SLUG[it.slug];
-    return "السلام عليكم 👋\nأبي أطلب من brew.3d:\n\n" + lineText(it, p, 0) + "\n\nأرجو تأكيد السعر والتوصيل. شكراً";
+    return "السلام عليكم 👋\nأبي أطلب من brew.3d:\n\n" + lineText(it, p, 0) + "\n\nأرجو تأكيد السعر والتوصيل. شكراً" + sourceLine();
   }
   function orderCart() {
     var out = ["السلام عليكم 👋", "أبي أطلب من brew.3d:", ""];
@@ -69,13 +88,13 @@
     var t = cartTotal();
     out.push("");
     if (t !== null) out.push("الإجمالي: " + fmtPrice(t));
-    out.push("أرجو تأكيد السعر والتوصيل. شكراً");
+    out.push("أرجو تأكيد السعر والتوصيل. شكراً" + sourceLine());
     return out.join("\n");
   }
   function customMsg(ref) {
     var s = "السلام عليكم 👋\nأبي أطلب تصميم خاص من brew.3d.";
     if (ref) s += "\nعجبتني قطعة «" + ref + "» وأبي مثلها.";
-    s += "\n\nالفكرة / الشعار / الاسم:\n(اكتب هنا وأرسل صورة الشعار إن وجدت)\n\nالكمية التقريبية: ";
+    s += "\n\nالفكرة / الشعار / الاسم:\n(اكتب هنا وأرسل صورة الشعار إن وجدت)\n\nالكمية التقريبية: " + sourceLine();
     return s;
   }
 
@@ -306,8 +325,12 @@
       o.addEventListener("click", function (e) { if (e.target === o || e.target.hasAttribute("data-close")) closeOverlays(); });
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOverlays(); trapTab(e); });
+    getSource();
+    var qp = "";
+    try { qp = new URLSearchParams(location.search).get("p") || ""; } catch (e) {}
     var m = location.hash.match(/^#p=([\w-]+)/);
-    if (m && DATA.stock.some(function (p) { return p.slug === m[1]; })) openProduct(m[1]);
+    var slug = qp || (m ? m[1] : "");
+    if (slug && DATA.stock.some(function (p) { return p.slug === slug; })) openProduct(slug);
   }
 
   fetch(CFG.productsUrl || "data/products.json").then(function (r) {
